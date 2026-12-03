@@ -1,1244 +1,1154 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Math Quest RPG</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --ink: #fff8eb;
-      --muted: #c9d5e3;
-      --gold: #ffdc91;
-      --mint: #a6f6ce;
-      --line: #536180;
-      --danger: #ffafba;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Journey Ultimate</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #f7f2e5;
+    --muted: #a9bbc2;
+    --gold: #ffd078;
+    --mint: #80e1c9;
+    --panel: #14242d;
+    --line: #374e57;
+    --danger: #ffa2ac;
+  }
 
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(ellipse at 80% 0%, #384369, #101827 65%);
-      color: var(--ink);
-      font: 1rem/1.55 system-ui, sans-serif;
-    }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    background: radial-gradient(ellipse at top, #233544, #101820 70%);
+    font: 16px/1.5 system-ui, sans-serif;
+  }
 
-    header, main { width: min(960px, calc(100% - 24px)); margin: auto; }
-    header, nav, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    header { justify-content: space-between; padding: 13px 0; }
-    main { padding-bottom: 36px; }
-    h1, h2, h3, p { margin: 0 0 .6em; }
-    h1 { font-size: clamp(1.8rem, 6vw, 3rem); line-height: 1.05; }
-    p, li, small { color: var(--muted); }
-    strong { color: var(--gold); }
-    .label { color: var(--mint); font-size: .8rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
-    .panel, .note, .tile {
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: clamp(12px, 3vw, 24px);
-      background: #1a263c;
-    }
+  header, main { width: min(1120px, 94vw); margin: auto; }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+  }
 
-    .note, .tile { padding: 13px; background: #253550; }
-    .note { margin: 12px 0; }
-    .note ol { margin: 0; padding-left: 23px; }
-    .note li + li { margin-top: 5px; }
-    .good { color: var(--mint); }
-    .bad { color: var(--danger); }
-    button, input {
-      min-height: 44px;
-      padding: 8px 13px;
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      background: #2d3e5f;
-      color: var(--ink);
-      font: inherit;
-    }
+  .brand { font: bold 1.35rem Georgia, serif; color: var(--gold); }
+  nav, .actions, .stats { display: flex; flex-wrap: wrap; gap: 8px; }
+  main { padding: 24px 0 48px; }
+  main:focus { outline: none; }
+  h1, h2, h3, p { margin: 0 0 12px; }
+  h1, h2 { font-family: Georgia, serif; font-weight: 500; }
+  h1 { font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1.05; }
+  h2 { font-size: 1.65rem; }
+  p { max-width: 68ch; }
+  .muted, small { color: var(--muted); }
+  .good { color: var(--mint); }
+  .bad { color: var(--danger); }
+  .question { color: var(--gold); font-size: 1.15rem; }
+  .status { min-height: 2.8em; margin: 8px 0; }
 
-    button { cursor: pointer; font-weight: 700; }
-    button:hover:not(:disabled) { border-color: var(--mint); }
-    button:disabled { opacity: .55; cursor: default; }
-    .primary { background: var(--mint); color: #102821; border-color: transparent; }
-    :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap: 8px; }
-    .level { display: grid; text-align: left; }
-    details { border-top: 1px solid var(--line); padding: 10px 0; }
-    summary { cursor: pointer; font-weight: 750; }
-    form { margin: 10px 0; }
-    form label, form p { width: 100%; }
-    form input { flex: 1 1 105px; min-width: 0; }
-    progress { display: block; width: 100%; height: 11px; accent-color: var(--mint); }
-    .hud div:last-child progress { accent-color: var(--danger); }
-    #notice:empty, form p:empty, .feedback:empty { display: none; }
+  button {
+    cursor: pointer;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #213641;
+    font: inherit;
+    padding: 8px 13px;
+  }
 
-    .board {
-      display: grid;
-      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-      overflow: hidden;
-      border: 3px solid #839f97;
-      border-radius: 14px;
-      background: #384f46;
-      box-shadow: 0 8px 22px #0008;
-    }
+  button:hover:not(:disabled) { border-color: var(--mint); background: #2a4652; }
+  button:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  button:disabled { opacity: .72; cursor: default; }
+  button.primary { background: var(--gold); color: #1a2225; font-weight: 750; }
+  button.primary:hover:not(:disabled) { background: #ffe1a0; color: #1a2225; }
+  button.correct { border-color: var(--mint); }
+  button.incorrect { border-color: var(--danger); }
 
-    .cell {
-      display: grid;
-      place-items: center;
-      aspect-ratio: 1;
-      min-width: 0;
-      font-size: clamp(10px, 4vw, 28px);
-      line-height: 1;
-      background: radial-gradient(ellipse at 25% 70%, #e1e69658 0 10%, transparent 11%), #527952;
-    }
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+    padding: clamp(13px, 3vw, 26px);
+    margin-bottom: 16px;
+  }
 
-    .cell:nth-child(odd) { background-color: #5b8456; }
-    .cell.wall { background: linear-gradient(145deg, #849394, #415358 65%); box-shadow: inset 0 -4px #293e46; }
-    .cell.tree { background: radial-gradient(ellipse, #243f35, #3d6650); }
-    .cell.water { background: repeating-linear-gradient(165deg, #226385 0 8px, #3d91ae 9px 12px); }
-    .cell.path { background: radial-gradient(circle at 30% 37%, #fbe1ac55 0 7%, transparent 8%), #af8d63; }
-    .cell.gate { background: radial-gradient(circle, #ffe698, #997445); box-shadow: inset 0 0 0 2px #ffe6ad96; }
-    .cell.near { outline: 2px solid var(--gold); outline-offset: -2px; }
-    .cell.hero { outline: 2px solid var(--mint); outline-offset: -3px; }
-    .pawn {
-      display: grid;
-      place-items: center;
-      width: 87%;
-      height: 87%;
-      border: 2px solid #e1ccff;
-      border-radius: 50%;
-      background: #543c78;
-      box-shadow: 0 0 11px #e2b2ff9c;
-    }
+  .courses {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+    gap: 12px;
+  }
 
-    .arena {
-      max-width: 480px;
-      margin: 10px auto;
-      padding: 5px;
-      gap: 4px;
-      border-color: #9b86bb;
-      background: linear-gradient(145deg, #573e6a, #1d2949);
-    }
+  .course { text-align: left; padding: 16px; display: grid; gap: 4px; }
+  .course strong { color: var(--gold); font-size: 1.12rem; }
+  .levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(57px, 1fr)); gap: 6px; }
+  .levels button { min-height: 43px; }
+  .levels .done { border-color: var(--mint); }
+  .levels .boss { color: var(--gold); }
+  .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+  .answers button { min-height: 46px; overflow-wrap: anywhere; }
 
-    .arena .cell { aspect-ratio: 1.45; border: 1px solid #626987; border-radius: 6px; background: #303b5b; }
-    .arena .cell:nth-child(odd) { background: #384465; }
-    .arena .cell.enemy { background: radial-gradient(circle, #a16e92, #3b2b51); }
-    .arena .cell.danger {
-      background: repeating-linear-gradient(135deg, #a43d59 0 7px, #702944 8px 14px);
-      border-color: #ffd1d3;
-      color: white;
-    }
+  details { margin-bottom: 14px; }
+  details p { margin: 8px 0; }
+  summary { cursor: pointer; color: var(--mint); }
 
-    .arena .cell.strike { background: #ffba80; color: #331733; }
-    .hud { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .controls { margin: 9px 0; }
-    .dpad { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; }
-    .dpad button { padding: 0; }
-    .dpad button:first-child { grid-column: 2; }
-    .dpad button:nth-child(2) { grid-column: 1; }
-    .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); }
-    .question { color: var(--ink); font-size: clamp(1.1rem, 3vw, 1.45rem); }
-    .feedback { margin-top: 12px; }
-  </style>
+  .battle-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 3px;
+    padding: 6px;
+    background: #09141c;
+    border-radius: 12px;
+    touch-action: manipulation;
+  }
+
+  .tile {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 1px solid #344854;
+    border-radius: 5px;
+    background: #203744;
+    font-size: clamp(.65rem, 2.1vw, 1.25rem);
+    color: var(--gold);
+    font-weight: bold;
+    user-select: none;
+  }
+
+  .tile:nth-child(odd) { background: #243e4b; }
+  .tile.gate { border-color: #9f8553; background: #35474a; }
+  .tile.warn {
+    background: repeating-linear-gradient(135deg, #652b40 0 7px, #85374f 7px 10px);
+    border-color: #ff8390;
+  }
+  .tile.hit { background: #c42b48; border-color: #ffd1b5; }
+  .tile span, .tile.avatar::after { grid-area: 1 / 1; }
+  .tile.avatar::after {
+    content: "◆";
+    display: grid;
+    place-items: center;
+    width: 70%;
+    height: 70%;
+    background: var(--mint);
+    color: #072327;
+    border: 2px solid white;
+    border-radius: 50%;
+  }
+
+  .stats { justify-content: space-between; }
+  .health { flex: 1; min-width: 110px; }
+  .health label { display: block; }
+  progress { width: 100%; height: 8px; accent-color: var(--mint); }
+  .master-health progress { accent-color: var(--gold); }
+  .enraged progress { accent-color: #ff637f; }
+  .dpad { display: flex; gap: 6px; justify-content: center; margin: 10px 0; }
+  .dpad button { min-width: 44px; touch-action: manipulation; }
+
+  @media (max-width: 760px) {
+    .battle-layout { grid-template-columns: 1fr; }
+    .board { width: min(100%, 480px); }
+  }
+</style>
 </head>
 <body>
-  <header>
-    <strong>✦ Math Quest RPG</strong>
-    <nav aria-label="Game navigation">
-      <button type="button" id="village">Village</button>
-      <button type="button" id="journal">Journal</button>
-    </nav>
-    <span id="inventory"></span>
-  </header>
+<header>
+  <div class="brand">Math Journey Ultimate</div>
+  <nav aria-label="Game menu">
+    <button type="button" data-page="world">Walk the map</button>
+    <button type="button" data-page="school">Curriculum</button>
+    <button type="button" data-page="placement">Placement test</button>
+    <button type="button" data-page="review">Review mistakes</button>
+  </nav>
+</header>
 
-  <main>
-    <p id="notice" role="status"></p>
-    <div id="app"></div>
-  </main>
+<main id="main" tabindex="-1"></main>
 
-  <script>
-    "use strict";
+<script>
+"use strict";
 
-    const $ = id => document.getElementById(id);
-    const app = $("app");
-    const ranks = ["Apprentice", "Scout", "Knight", "Master"];
-    const storageKey = "moonridge-dodge-rpg-v1";
-    const placementLength = 30;
-    const heroMax = 3;
-    const guardianMax = 4;
-    const arenaWidth = 7;
-    const arenaHeight = 5;
-    const guardianTile = { x: 5, y: 2 };
-    const quietTime = 3000;
-    const warningTime = 1000;
-    const flashTime = 220;
+const main = document.querySelector("#main");
+const storageKey = "math-journey-ultimate-v1";
+const boardSize = 8;
+const tileCount = boardSize * boardSize;
+const levelsPerCourse = 30;
+const playerMaxHealth = 5;
+const courses = [];
 
-    function problem(prompt, answer, ...steps) {
-      return { prompt, answer, steps };
-    }
+let mapPosition = 27;
+let movePlayer = null;
+let interact = null;
+let activeBattle = null;
+let save = { stars: {}, defeated: {}, mistakes: [], placement: null };
 
-    function gcd(a, b) {
-      while (b) [a, b] = [b, a % b];
-      return a;
-    }
+try {
+  const previous = JSON.parse(localStorage.getItem(storageKey));
+  if (previous?.stars && previous.defeated && Array.isArray(previous.mistakes)) {
+    save = previous;
+  }
+} catch {
+  // The game can run without persistent browser storage.
+}
 
-    function factorial(n) {
-      let result = 1;
-      for (let i = 2; i <= n; i++) result *= i;
-      return result;
-    }
+function persist() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(save));
+  } catch {
+    // Keep progress in memory when browser storage is unavailable.
+  }
+}
 
-    function choose(n, k) {
-      return Math.round(factorial(n) / (factorial(k) * factorial(n - k)));
-    }
+function random(min, max) {
+  return min + Math.floor(Math.random() * (max - min + 1));
+}
 
-    const realms = [
-      {
-        name: "Number Forge", icon: "⚒️", guardian: "Ember Golem", sprite: "🗿",
-        units: [
-          ["Place Value and Subtraction", "Subtract place-value chunks separately.", (n, r) => {
-            const a = 57 + n + 100 * r, b = 18 + n % 9 + 46 * r;
-            const chunk = b - b % 10;
-            return problem(`Find ${a} − ${b}.`, a - b,
-              `Split ${b} into ${chunk} + ${b % 10}.`,
-              `Subtract ${chunk} first to get ${a - chunk}.`,
-              `Subtract the remaining ${b % 10} to get ${a - b}.`);
-          }],
-          ["Distributive Multiplication", "Split a factor into tens and ones, then multiply both parts.", (n, r) => {
-            const a = 13 + n + 12 * r, b = 3 + r + n % 5;
-            const tens = a - a % 10, ones = a % 10;
-            return problem(`Find ${a} × ${b}.`, a * b,
-              `Write ${a} as ${tens} + ${ones}.`,
-              `Multiply the two parts by ${b}: ${tens * b} and ${ones * b}.`,
-              `Add the partial products to get ${a * b}.`);
-          }],
-          ["Greatest Common Factor", "When dividing two numbers, their common factors also divide the remainder.", (n, r) => {
-            let a = (n + 3) * (5 + r), b = (n + 3) * (3 + r);
-            const prompt = `Find the greatest common factor of ${a} and ${b}.`;
-            const steps = [];
-            while (b) {
-              steps.push(`${a} = ${Math.floor(a / b)} × ${b} + ${a % b}.`);
-              [a, b] = [b, a % b];
-            }
-            return problem(prompt, a, ...steps, `The last nonzero divisor is ${a}.`);
-          }],
-          ["Least Common Multiple", "For two positive integers, GCF × LCM equals their product.", (n, r) => {
-            const a = n + 6, b = n + 10 + 2 * r, d = gcd(a, b);
-            return problem(`Find the least common multiple of ${a} and ${b}.`, a * b / d,
-              `Their greatest common factor is ${d}.`,
-              `Divide the product by their GCF: ${a} × ${b} ÷ ${d} = ${a * b / d}.`);
-          }],
-          ["Fractions of a Whole", "The denominator gives the number of equal parts in the whole.", (n, r) => {
-            const top = 2 + r, bottom = 5 + r, part = n + 4;
-            return problem(`What is ${top}/${bottom} of ${part * bottom}?`, part * top,
-              `Divide ${part * bottom} by ${bottom} to get one part, ${part}.`,
-              `Take ${top} parts: ${part} × ${top} = ${part * top}.`);
-          }],
-          ["Adding Fractions", "Use a common denominator so both fractions count pieces of the same size.", (n, r) => {
-            const b = 5 + r, a = 1 + n % (b - 1);
-            return problem(`Write ${a}/${b} + 1/${2 * b} with denominator ${2 * b}. What is the numerator?`, 2 * a + 1,
-              `Multiply the first numerator and denominator by 2 to get ${2 * a}/${2 * b}.`,
-              `Keep the denominator and add the numerators: ${2 * a} + 1 = ${2 * a + 1}.`);
-          }],
-          ["Unit Rates", "Find the cost of one item before scaling up.", (n, r) => {
-            const count = 4 + r, cost = n + 2, wanted = 7 + 2 * r;
-            return problem(`${count} notebooks cost $${count * cost}. What do ${wanted} cost at the same rate, in dollars?`, wanted * cost,
-              `One notebook costs ${count * cost} ÷ ${count} = $${cost}.`,
-              `Multiply ${wanted} × ${cost} to get $${wanted * cost}.`);
-          }],
-          ["Percent of a Number", "Percent means per hundred. Convert it to a fraction over 100.", (n, r) => {
-            const percent = [15, 35, 65, 125][r], whole = 20 * (n + 3);
-            const answer = whole * percent / 100;
-            return problem(`What is ${percent}% of ${whole}?`, answer,
-              `${percent}% is ${percent}/100.`,
-              `Multiply ${whole} × ${percent}/100 = ${answer}.`);
-          }],
-          ["Reverse Percent Changes", "The sale price equals the original price times the fraction you paid.", (n, r) => {
-            const discount = [10, 25, 35, 45][r], original = 20 * (n + 5);
-            const paid = 100 - discount, sale = original * paid / 100;
-            return problem(`After a ${discount}% discount, a price is $${sale}. Find the original price in dollars.`, original,
-              `Subtract the discount from 100%. You paid ${paid}% of the original.`,
-              `Divide ${sale} by ${paid / 100} to get ${original}.`);
-          }],
-          ["Linear Equations", "Keep an equation balanced by applying each operation to both sides.", (n, r) => {
-            const x = n - 9, a = 3 + r, b = 4 + 2 * r;
-            return problem(`Solve for x: ${a}x + ${b} = ${a * x + b}.`, x,
-              `Subtract ${b} from both sides: ${a}x = ${a * x}.`,
-              `Divide both sides by ${a} to get x = ${x}.`,
-              `Check by substitution: ${a} × (${x}) + ${b} = ${a * x + b}.`);
-          }]
-        ]
-      },
-      {
-        name: "Counting Forest", icon: "🌲", guardian: "Moss Mimic", sprite: "🍄",
-        units: [
-          ["Multiplication Principle", "Multiply the numbers of choices when each first choice can pair with every second choice.", (n, r) => {
-            const a = 3 + r + n % 8, b = 2 + n % 7;
-            return problem(`Choose one of ${a} hats and one of ${b} capes. How many outfits can you make?`, a * b,
-              `Each of the ${a} hats has ${b} possible cape partners.`,
-              `Multiply ${a} × ${b} = ${a * b}.`);
-          }],
-          ["Codes With Repetition", "With repeats allowed, every position has the same number of choices.", (n, r) => {
-            const symbols = 3 + n % 9, slots = 2 + r;
-            return problem(`A code has ${slots} positions, each with ${symbols} choices. Repeats are allowed. How many codes exist?`, symbols ** slots,
-              `Every position has ${symbols} options, even after you use a symbol.`,
-              `Multiply those counts: ${symbols}^${slots} = ${symbols ** slots}.`);
-          }],
-          ["Codes Without Repetition", "Each used symbol removes one choice from the next position.", (n, r) => {
-            const slots = 2 + r, symbols = slots + 2 + n % 9;
-            const counts = Array.from({ length: slots }, (_, i) => symbols - i);
-            const answer = counts.reduce((total, count) => total * count, 1);
-            return problem(`A ${slots}-position code uses ${symbols} distinct symbols. No symbol repeats. How many codes exist?`, answer,
-              `You start with ${symbols} choices. Each later position has one fewer.`,
-              `${counts.join(" × ")} = ${answer}.`);
-          }],
-          ["Distinct Roles", "Swapping people in different roles creates a different assignment.", (n, r) => {
-            const students = n + 5 + r;
-            return problem(`Choose a captain and deputy from ${students} students. The roles go to different people. How many assignments are possible?`, students * (students - 1),
-              `Choose the captain in ${students} ways.`,
-              `There are ${students - 1} choices left for deputy.`,
-              `Multiply to get ${students * (students - 1)}.`);
-          }],
-          ["Unordered Teams", "Count ordered picks, then divide by how many orders represent the same team.", (n, r) => {
-            const k = 2 + r, students = k + 4 + n % 10;
-            const counts = Array.from({ length: k }, (_, i) => students - i);
-            return problem(`How many ${k}-person teams can you choose from ${students} students?`, choose(students, k),
-              `Count ordered selections with ${counts.join(" × ")}.`,
-              `Every team appears in ${k}! = ${factorial(k)} orders.`,
-              `Divide the ordered count by ${factorial(k)} to get ${choose(students, k)}.`);
-          }],
-          ["Arrangements and Blocks", "Treat objects that must stay together as one block.", (n, r) => {
-            const books = 5 + r + n % 5, group = 2 + r % 2;
-            const objects = books - group + 1;
-            const answer = factorial(objects) * factorial(group);
-            return problem(`Arrange ${books} different books. A specified group of ${group} books must stay together. How many arrangements are possible?`, answer,
-              `Replace the group with one block. Now there are ${objects} objects to arrange.`,
-              `Arrange the objects in ${objects}! ways and the inside of the block in ${group}! ways.`,
-              `Multiply to get ${answer}.`);
-          }],
-          ["Counting the Complement", "For an “at least one” problem, count all outcomes and subtract the ones with none.", (n, r) => {
-            const slots = 3 + r, symbols = 3 + n % 7;
-            const all = symbols ** slots, none = (symbols - 1) ** slots;
-            return problem(`A ${slots}-digit code uses digits 1 through ${symbols}, with repetition allowed. How many codes contain at least one 1?`, all - none,
-              `There are ${symbols}^${slots} = ${all} total codes.`,
-              `Omitting 1 leaves ${symbols - 1} choices per slot, giving ${none} codes with none.`,
-              `Subtract ${all} − ${none} = ${all - none}.`);
-          }],
-          ["Exactly k Heads", "Choose where the heads go. The remaining positions are tails.", (n, r) => {
-            const flips = 5 + r + n % 8, heads = 1 + r;
-            const answer = choose(flips, heads);
-            return problem(`Flip a coin ${flips} times. How many ordered sequences have exactly ${heads} ${heads === 1 ? "head" : "heads"}?`, answer,
-              `Choose ${heads} of the ${flips} positions for heads.`,
-              `Each choice gives one sequence because the other positions are tails.`,
-              `The number of choices is ${flips}! ÷ (${heads}! × ${flips - heads}!) = ${answer}.`);
-          }],
-          ["Probability With Dice", "With a fair die, every ordered sequence of results is equally likely.", (n, r) => {
-            const rolls = 2 + r + n % 5, all = 6 ** rolls, none = 5 ** rolls;
-            return problem(`Roll a fair die ${rolls} times. The probability of at least one six is k/${all}. Find k.`, all - none,
-              `There are 6^${rolls} = ${all} equally likely ordered results.`,
-              `There are 5^${rolls} = ${none} results with no six.`,
-              `Subtract to get ${all - none} favorable results.`);
-          }],
-          ["Pigeonhole Principle", "Count how many draws can avoid the target. One additional draw forces it.", (n, r) => {
-            const colors = 3 + n % 11, target = 2 + r, safe = colors * (target - 1);
-            return problem(`A bag has socks in ${colors} colors and at least ${target} of each color. How many socks must you draw blindly, without replacement, to guarantee ${target} of one color?`, safe + 1,
-              `You could draw ${target - 1} socks of every color without meeting the target.`,
-              `That accounts for ${colors} × ${target - 1} = ${safe} socks.`,
-              `One more forces some color to reach ${target}. The answer is ${safe + 1}.`);
-          }]
-        ]
-      },
-      {
-        name: "Geometry Citadel", icon: "🏰", guardian: "Prism Drake", sprite: "🐉",
-        units: [
-          ["Rectangle Perimeter", "Perimeter is the distance around all four sides.", (n, r) => {
-            const a = 8 + n + 3 * r, b = 3 + r + n % 5;
-            return problem(`Find the perimeter of a ${a} by ${b} rectangle.`, 2 * (a + b),
-              `Add one length and one width: ${a} + ${b} = ${a + b}.`,
-              `Double that sum to count all four sides: ${2 * (a + b)} units.`);
-          }],
-          ["Area and Missing Sides", "Rectangle area is length times width.", (n, r) => {
-            const a = 7 + n, b = 3 + r + n % 4;
-            return problem(`A rectangle has area ${a * b} and width ${b}. Find its length.`, a,
-              `Write ${a * b} = length × ${b}.`,
-              `Divide by ${b} to get a length of ${a}.`);
-          }],
-          ["Triangle Area", "A triangle covers half the area of a parallelogram with the same base and perpendicular height.", (n, r) => {
-            const b = n + 8, h = 2 * (3 + r + n % 4);
-            return problem(`A triangle has base ${b} and perpendicular height ${h}. Find its area.`, b * h / 2,
-              `Multiply base by height: ${b} × ${h} = ${b * h}.`,
-              `Take half to get ${b * h / 2} square units.`);
-          }],
-          ["Trapezoid Area", "Multiply the average of the parallel sides by the perpendicular height.", (n, r) => {
-            const a = 4 + n, b = a + 3 + r, h = 4 + 2 * r;
-            return problem(`A trapezoid has parallel sides ${a} and ${b} and height ${h}. Find its area.`, (a + b) * h / 2,
-              `Average the parallel sides: (${a} + ${b}) ÷ 2 = ${(a + b) / 2}.`,
-              `Multiply by ${h} to get ${(a + b) * h / 2} square units.`);
-          }],
-          ["Polygon Angles", "Diagonals from one vertex of a convex polygon split it into triangles.", (n, r) => {
-            const sides = 5 + r + n % 12;
-            return problem(`Find the interior angle sum of a convex ${sides}-sided polygon, in degrees.`, (sides - 2) * 180,
-              `The diagonals form ${sides} − 2 = ${sides - 2} triangles.`,
-              `Each contributes 180°, so the total is ${(sides - 2) * 180}°.`);
-          }],
-          ["Pythagorean Theorem", "The squares of a right triangle’s legs add to the square of its hypotenuse.", (n, r) => {
-            const scale = 2 + n % 13;
-            const [a, b, c] = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]][r]
-              .map(side => side * scale);
-            return problem(`A right triangle has hypotenuse ${c} and one leg ${a}. Find the other leg.`, b,
-              `Write ${a}² + x² = ${c}².`,
-              `Subtract ${a}² to get x² = ${c * c - a * a}.`,
-              `Take the positive square root because x is a length: x = ${b}.`);
-          }],
-          ["Similar Figures", "Multiplying every length by a scale factor multiplies area by the square of that factor.", (n, r) => {
-            const scale = 2 + r, area = 12 + n;
-            return problem(`A triangle of area ${area} is enlarged so each side is ${scale} times as long. Find its new area.`, area * scale ** 2,
-              `Both the base and the height grow by ${scale}.`,
-              `Area grows by ${scale} × ${scale} = ${scale ** 2}.`,
-              `Multiply ${area} × ${scale ** 2} = ${area * scale ** 2}.`);
-          }],
-          ["Coordinate Distance", "Use horizontal and vertical changes as the legs of a right triangle.", (n, r) => {
-            const x = n - 11, y = r - 5, scale = r + 1 + n % 4;
-            const a = 3 * scale, b = 4 * scale;
-            return problem(`Find the distance from (${x}, ${y}) to (${x + a}, ${y + b}).`, 5 * scale,
-              `The horizontal difference is ${a} and the vertical difference is ${b}.`,
-              `Use √(${a}² + ${b}²) = √${a * a + b * b} = ${5 * scale}.`);
-          }],
-          ["Circle Equations", "Every point on (x − h)² + (y − k)² = r² is r units from the center (h, k).", (n, r) => {
-            const h = n + 1, k = r + 2, radius = 3 + r + n % 9;
-            return problem(`The circle (x − ${h})² + (y + ${k})² = ${radius ** 2} encloses an area of aπ. Find a.`, radius ** 2,
-              `The center is (${h}, −${k}). Those coordinates make both parentheses zero.`,
-              `The right side is the squared radius, so the radius is ${radius}.`,
-              `Area = πr² = ${radius ** 2}π. The coefficient a is ${radius ** 2}.`);
-          }],
-          ["The Sliding Ladder", "The fixed ladder length links its changing height and distance from the wall.", (n, r) => {
-            const half = 3 + r + n % 11, length = 2 * half;
-            return problem(`A ${length}-ft ladder starts at 45°. Its base moves x feet toward the wall and its top rises y feet. The full graph of their equation encloses aπ square feet. Find a.`, length ** 2,
-              `At 45°, both starting legs are ${length}/√2 = ${half}√2 feet.`,
-              `After the move, they are ${half}√2 − x and ${half}√2 + y.`,
-              `Their squares add to ${length ** 2}, the fixed ladder length squared.`,
-              `The full graph is a circle with center (${half}√2, −${half}√2) and radius ${length}.`,
-              `Its area is ${length ** 2}π. The physical ladder positions trace only an arc.`);
-          }]
-        ]
+function shuffle(items) {
+  const result = [...items];
+
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = random(0, i);
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+
+  return result;
+}
+
+function gcd(a, b) {
+  while (b) [a, b] = [b, a % b];
+  return Math.abs(a);
+}
+
+function fraction(numerator, denominator) {
+  const factor = gcd(numerator, denominator);
+  const n = numerator / factor;
+  const d = denominator / factor;
+  return d === 1 ? String(n) : n + "/" + d;
+}
+
+function question(prompt, answer, distractors, solution) {
+  const correct = String(answer);
+  const wrong = new Set(distractors.map(String).filter(value => value !== correct));
+
+  for (let offset = 1; wrong.size < 3; offset++) {
+    const fallback = Number.isFinite(Number(correct))
+      ? String(Number(correct) + offset)
+      : ["No solution", "All real numbers", "Cannot be determined"][offset - 1];
+    if (fallback !== correct) wrong.add(fallback);
+  }
+
+  return {
+    prompt,
+    correct,
+    choices: shuffle([correct, ...[...wrong].slice(0, 3)]),
+    solution
+  };
+}
+
+function skill(title, guide, generate) {
+  return { title, guide, generate };
+}
+
+function course(title, master, skills) {
+  courses.push({ title, master, skills });
+}
+
+const q = question;
+
+/* Curriculum */
+
+course("Number Sense", "The Iron Abacus", [
+  skill("Operations", "Multiply and divide before adding and subtracting.", (a,b,c) =>
+    q(`${a} + ${b} × ${c}`, a+b*c, [(a+b)*c,a+b+c,a*b+c],
+      `Multiply ${b} × ${c} = ${b*c}, then add ${a}.`)),
+  skill("Factors", "The GCF is the largest whole number that divides both numbers.", (a,b) =>
+    q(`Find the GCF of ${a*b} and ${a*(b+1)}.`, a, [b,a*b,b+1],
+      `Factor out ${a}. The remaining factors, ${b} and ${b+1}, are consecutive and share no factor larger than 1.`)),
+  skill("Prime powers", "A prime power multiplies the same prime by itself repeatedly.", (a,b) => {
+    const n = 2+b%5;
+    return q(`Evaluate 2^${n}.`, 2**n, [2*n,2**(n-1),2**(n+1)],
+      `Multiply ${n} copies of 2.`);
+  }),
+  skill("Remainders", "Subtract the largest multiple of the divisor that fits.", (a,b,c) =>
+    q(`What is the remainder when ${a*b+c%b} is divided by ${b}?`, c%b, [a,b,c%b+1],
+      `The largest multiple that fits is ${a*b}. Subtract it to get ${c%b}.`))
+]);
+
+course("Fractions and Percents", "The Prism Keeper", [
+  skill("Fraction addition", "Write both fractions with a common denominator.", (a,b) => {
+    const d = b+3;
+    const n = a%d+1;
+    return q(`1/${d} + ${n}/${d}`, fraction(n+1,d),
+      [fraction(n+1,2*d),fraction(n,d),fraction(n+2,d)],
+      `The denominators match. Add 1 + ${n}, keep ${d} as the denominator, then simplify.`);
+  }),
+  skill("Fraction multiplication", "Multiply across the top and across the bottom, then simplify.", (a,b) => {
+    const d = b+4;
+    return q(`(${a}/${d}) × (${b}/${d+1})`, fraction(a*b,d*(d+1)),
+      [fraction(a+b,d*(d+1)),fraction(a*b,2*d+1),fraction(a*b+1,d*(d+1))],
+      `Multiply the numerators to get ${a*b} and the denominators to get ${d*(d+1)}. Reduce.`);
+  }),
+  skill("Fraction division", "Multiply by the reciprocal of the divisor.", (a,b) => {
+    const d = a+b;
+    return q(`(${a}/${d}) ÷ (${b}/${d})`, fraction(a,b),
+      [fraction(b,a),fraction(a*b,d*d),fraction(a,d)],
+      `Multiply by ${d}/${b}. The two factors of ${d} cancel.`);
+  }),
+  skill("Percent change", "An increase of r% adds r% of the original quantity.", (a,b) =>
+    q(`Increase ${10*a} by ${10*b}%.`, a*(10+b), [a*(10-b),10*(a+b),a*b],
+      `${10*b}% of ${10*a} is ${a*b}. Add that to ${10*a}.`))
+]);
+
+course("Prealgebra", "Captain Balance", [
+  skill("Signed numbers", "Subtracting a negative is the same as adding its opposite.", (a,b) =>
+    q(`−${a} − (−${b})`, b-a, [-a-b,a-b,a+b],
+      `Rewrite it as −${a} + ${b}.`)),
+  skill("Linear equations", "Undo addition first, then divide by the coefficient of x.", (a,b,c) =>
+    q(`Solve ${a}x + ${b} = ${a*c+b}. Give x.`, c, [c+b,a*c,a+c],
+      `Subtract ${b} from both sides. Divide ${a*c} by ${a}.`)),
+  skill("Inequalities", "Dividing both sides by a negative reverses the inequality.", (a,b,c) =>
+    q(`Solve −${a}x > ${a*c}.`, `x < −${c}`, [`x > −${c}`,`x < ${c}`,`x > ${c}`],
+      `Divide by −${a}. The > changes to <.`)),
+  skill("Ratios", "A ratio a:b divides the total into a + b equal parts.", (a,b,c) =>
+    q(`Red:blue = ${a}:${b}, with ${(a+b)*c} objects total. How many are red?`, a*c,
+      [b*c,(a+b)*c,c], `Each ratio part has ${c} objects. Red has ${a} parts.`))
+]);
+
+course("Algebra I", "The Equation Smith", [
+  skill("Slope", "Slope is change in y divided by change in x.", (a,b,c) =>
+    q(`Find the slope through (1, ${a}) and (${c+1}, ${a+b*c}).`, b, [-b,b*c,c],
+      `The rise is ${b*c} and the run is ${c}. Divide.`)),
+  skill("Systems", "Add two equations to cancel variables with opposite coefficients.", (a,b) =>
+    q(`x + y = ${a+b} and x − y = ${a-b}. Find x.`, a, [b,a+b,a-b],
+      `Adding gives 2x = ${2*a}. Divide by 2.`)),
+  skill("Vertex form", "For y = a(x − h)² + k, the vertex is (h, k).", (a,b,c) =>
+    q(`Find the vertex of y = ${a}(x − ${b})² + ${c}.`, `(${b}, ${c})`,
+      [`(−${b}, ${c})`,`(${c}, ${b})`,`(${b}, −${c})`],
+      `The squared term is zero at x = ${b}. Then y = ${c}.`)),
+  skill("Quadratic roots", "After factoring, set each factor equal to zero.", (a,b) => {
+    const r = a+b;
+    return q(`Find the larger root of x² − ${a+r}x + ${a*r} = 0.`, r, [a,-r,a*r],
+      `Factor as (x − ${a})(x − ${r}). The roots are ${a} and ${r}.`);
+  })
+]);
+
+course("Geometry", "The Polygon Architect", [
+  skill("Pythagorean theorem", "For a right triangle, the two leg squares add to the hypotenuse square.", (a) =>
+    q(`The legs of a right triangle are ${3*a} and ${4*a}. Find the hypotenuse.`,
+      5*a, [7*a,a,25*a*a], `This is a 3–4–5 triangle scaled by ${a}.`)),
+  skill("Regular polygons", "The exterior angles add to 360°. In a regular polygon they are equal.", (a) => {
+    const n = 6*(a+1);
+    return q(`Find one exterior angle of a regular ${n}-gon, in degrees.`, fraction(360,n),
+      [fraction(180,n),fraction(720,n),fraction(360,n-2)], `Divide 360° by ${n}.`);
+  }),
+  skill("Circle sectors", "Multiply the full circle area by the fraction of a turn.", (a,b) => {
+    const n = 2+b%5;
+    return q(`A circle has radius ${a}. A sector is 1/${n} of a turn. Its area is kπ. Find k.`,
+      fraction(a*a,n), [a*a,fraction(2*a,n),fraction(a*a,n+1)],
+      `The circle's area is ${a*a}π. Divide by ${n}.`);
+  }),
+  skill("Special triangles", "An equilateral triangle of side s has area √3 × s² / 4.", (a) =>
+    q(`A regular hexagon has side ${2*a}. Its area is k√3. Find k.`, 6*a*a,
+      [a*a,12*a*a,3*a*a], `Split it into six equilateral triangles, each with area ${a*a}√3.`))
+]);
+
+course("Counting and Probability", "The Dice Oracle", [
+  skill("Product rule", "Multiply the number of choices at each independent step.", (a,b,c) =>
+    q(`${a} shirts, ${b} pants, ${c} hats. How many outfits use one of each?`, a*b*c,
+      [a+b+c,a*b,b*c], `Each shirt can pair with ${b*c} pants-and-hat combinations.`)),
+  skill("Combinations", "For two unordered picks, divide the number of ordered picks by two.", (a,b) => {
+    const n = a+b;
+    return q(`Choose 2 players from ${n}. How many pairs?`, n*(n-1)/2,
+      [n*(n-1),n,n*(n+1)/2], `There are ${n*(n-1)} ordered picks. Each pair is counted twice.`);
+  }),
+  skill("Expected value", "Multiply each outcome by its probability, then add.", (a,b,c) =>
+    q(`A fair coin pays ${2*a} points for heads and ${2*b} for tails. Find the expected payout.`,
+      a+b, [2*(a+b),a*b,a+b+c], `Each payout has probability 1/2, so average the payouts.`)),
+  skill("Probability", "For equally likely outcomes, divide favorable outcomes by total outcomes.", (a,b) =>
+    q(`A bag has ${a} red and ${b} blue marbles. Find P(red).`, fraction(a,a+b),
+      [fraction(b,a+b),fraction(a,b),fraction(b,a+b+1)],
+      `There are ${a} favorable draws out of ${a+b} equally likely draws.`))
+]);
+
+course("Algebra II", "The Function Weaver", [
+  skill("Exponent rules", "When multiplying powers with the same base, add the exponents.", (a,b) =>
+    q(`Simplify x^${a} × x^${b} as x^k. Find k.`, a+b, [a*b,a-b,a+b+1],
+      `Add ${a} and ${b}.`)),
+  skill("Logarithms", "log base b of n asks what power of b equals n.", (a,b) => {
+    const base = 2+a%4;
+    const power = 2+b%4;
+    return q(`Find log base ${base} of ${base**power}.`, power, [base,base**power,power+1],
+      `${base} raised to ${power} equals ${base**power}.`);
+  }),
+  skill("Exponential growth", "Apply the same growth factor once per elapsed interval.", (a,b,c) =>
+    q(`A population starts at ${a} and doubles every hour. How large is it after ${c} hours?`,
+      a*2**c, [a*2*c,a*2**(c-1),a+2*c], `Apply ${c} doublings: ${a} × 2^${c}.`)),
+  skill("Geometric sequences", "Term n equals the first term times r^(n − 1).", (a,b) => {
+    const r = 2+b%4;
+    return q(`The first term is ${a} and the common ratio is ${r}. Find the fourth term.`,
+      a*r**3, [a*r**4,a+3*r,a*r**2], `Multiply by ${r} three times to go from term 1 to term 4.`);
+  })
+]);
+
+course("Trigonometry", "The Sine Sentinel", [
+  skill("Right-triangle trig", "Sine uses opposite/hypotenuse, cosine uses adjacent/hypotenuse, and tangent uses opposite/adjacent.", (a,b) => {
+    const name = ["sin","cos","tan"][b%3];
+    const ratios = {sin:"3/5",cos:"4/5",tan:"3/4"};
+    return q(`For θ, opposite = ${3*a}, adjacent = ${4*a}, and hypotenuse = ${5*a}. Find ${name} θ.`,
+      ratios[name], ["3/5","4/5","3/4","4/3"], `Use the two sides in the definition of ${name} and cancel ${a}.`);
+  }),
+  skill("Degrees and radians", "180° equals π radians.", (a) => {
+    const n = a%12+1;
+    return q(`Convert ${15*n}° to kπ radians. Find k.`, fraction(n,12),
+      [fraction(n,24),fraction(12,n),fraction(n+1,12)], `Multiply degrees by π/180 and simplify.`);
+  }),
+  skill("Trigonometric identities", "For any angle, sin² θ + cos² θ = 1.", (a,b) => {
+    const n = b%2 ? 3 : 4;
+    return q(`θ is acute and sin θ = ${n}/5. Find cos θ.`, `${7-n}/5`,
+      [`${n}/5`,"1/5","1"], `Take the positive square root of 1 − (${n}/5)².`);
+  }),
+  skill("Unit circle", "Adding a full turn preserves sine and cosine.", (a,b) => {
+    const offset = 90*(b%4);
+    const value = [0,1,0,-1][b%4];
+    return q(`Find sin(${360*a+offset}°).`, value, [0,1,-1,"1/2"],
+      `Remove ${a} full turns. At ${offset}°, the unit-circle y-coordinate is ${value}.`);
+  })
+]);
+
+course("Precalculus", "The Limit Warden", [
+  skill("Function composition", "Evaluate the inside function first.", (a,b,c) =>
+    q(`f(x) = ${a}x and g(x) = x + ${b}. Find f(g(${c})).`,
+      a*(b+c), [a*c+b,a*b+c,a*(c-b)], `First g(${c}) = ${b+c}. Then multiply by ${a}.`)),
+  skill("Inverse functions", "Work backward through the operations of the original function.", (a,b,c) =>
+    q(`If f(x) = ${a}x + ${b}, find f⁻¹(${a*c+b}).`, c, [a*c,c+b,c-1],
+      `Subtract ${b} and divide by ${a}.`)),
+  skill("Conics", "For x²/a² − y²/b² = 1, the vertices lie at (±a, 0).", (a,b) =>
+    q(`Find the positive x-coordinate of a vertex of x²/${a*a} − y²/${b*b} = 1.`,
+      a, [b,a*a,a+b], `Set y = 0. Then x² = ${a*a}, so x = ±${a}.`)),
+  skill("Complex numbers", "Use i² = −1 when multiplying complex numbers.", (a,b,c) =>
+    q(`Find the real part of (${a} + ${b}i)(${c} + i).`, a*c-b,
+      [a*c+b,a*c,b*c], `The real terms are ${a*c} and ${b}i² = −${b}.`))
+]);
+
+course("Calculus I: Limits and Derivatives", "The Derivative Dragon", [
+  skill("Limits by factoring", "For a limit in the form 0/0, factor and simplify before substituting.", (a) =>
+    q(`Find lim as x → ${a} of (x² − ${a*a})/(x − ${a}).`, 2*a, [a,a*a,0],
+      `Factor the numerator. For x ≠ ${a}, cancel x − ${a}. Evaluate x + ${a} at ${a}.`)),
+  skill("The power rule", "The derivative of kxⁿ is knxⁿ⁻¹.", (a,b) => {
+    const n = 2+b%5;
+    return q(`For f(x) = ${a}x^${n}, find f′(1).`, a*n, [a,n,a*(n-1)],
+      `Differentiate to get ${a*n}x^${n-1}, then substitute 1.`);
+  }),
+  skill("Chain rule", "Differentiate the outside, then multiply by the derivative of the inside.", (a,b) =>
+    q(`If f(x) = (${a}x + ${b})², find f′(0).`, 2*a*b, [2*b,2*a,a*b],
+      `f′(x) = 2(${a}x + ${b}) × ${a}. At x = 0, this is 2 × ${b} × ${a}.`)),
+  skill("Product rule", "The derivative of uv is u′v + uv′.", (a,b) =>
+    q(`If f(x) = x²(${a}x + ${b}), find f′(1).`, 3*a+2*b,
+      [2*(a+b),a,a+b], `At x = 1, the product rule gives 2(${a} + ${b}) + ${a}.`)),
+  skill("Optimization", "For a quadratic that opens up, the minimum occurs where the derivative is zero.", (a,b) =>
+    q(`Where is f(x) = x² − ${2*a}x + ${b} smallest? Give x.`, a, [-a,2*a,b],
+      `Solve 2x − ${2*a} = 0. The second derivative is positive, so this is a minimum.`))
+]);
+
+course("Calculus II: Integrals and Series", "The Infinite Archivist", [
+  skill("Definite integrals", "Find an antiderivative F and calculate F(upper) − F(lower).", (a) =>
+    q(`Evaluate the integral of 2x from 0 to ${a}.`, a*a, [2*a,2*a*a,a*a*a],
+      `An antiderivative is x². Evaluate ${a}² − 0².`)),
+  skill("Substitution", "Change variables to a simpler inside expression and update the bounds.", (a,b) => {
+    const answer = (a+b)**2-b*b;
+    return q(`Integrate 2(x + ${b}) from x = 0 to x = ${a}.`, answer,
+      [(a+b)**2,a*a,2*answer], `Set u = x + ${b}. Evaluate u² from ${b} to ${a+b}.`);
+  }),
+  skill("Integration by parts", "Use ∫u dv = uv − ∫v du.", (a) =>
+    q(`Integrate ${a}x exp(x) from 0 to 1.`, a, [0,2*a,-a],
+      `An antiderivative of x exp(x) is (x − 1)exp(x). Its endpoint difference is 1. Multiply by ${a}.`)),
+  skill("Series convergence", "The infinite p-series Σ 1/nᵖ converges exactly when p > 1.", (a,b) => {
+    const p = [0.5,1,1.5,2][b%4];
+    return q(`Does the infinite series Σ 1/n^${p} converge?`, p>1 ? "Converges" : "Diverges",
+      ["Converges","Diverges","Alternates signs","Has finitely many terms"],
+      `Compare p = ${p} with 1. Only values greater than 1 converge.`);
+  }),
+  skill("Infinite geometric series", "When |r| < 1, the sum is a/(1 − r).", (a,b) => {
+    const d = b+2;
+    return q(`Find the infinite sum with first term ${a} and common ratio 1/${d}.`,
+      fraction(a*d,d-1), [a,fraction(a*d,d+1),fraction(a,d-1)],
+      `Divide ${a} by 1 − 1/${d}, then simplify.`);
+  })
+]);
+
+course("Calculus III: Multivariable", "The Gradient Titan", [
+  skill("Partial derivatives", "Differentiate with respect to x while treating y as constant.", (a,b) =>
+    q(`For f(x,y) = ${a}x²y + ${b}y², find ∂f/∂x at (1,2).`,
+      4*a, [2*a,4*a+4*b,2*a+4*b], `The x-partial is ${2*a}xy. Substitute x = 1 and y = 2.`)),
+  skill("Gradients", "A gradient lists the partial derivatives in coordinate order.", (a,b) =>
+    q(`For f(x,y) = ${a}x² + ${b}y², find ∇f(1,2).`, `(${2*a}, ${4*b})`,
+      [`(${a}, ${b})`,`(${4*a}, ${2*b})`,`(${2*a}, ${2*b})`],
+      `The gradient is (${2*a}x, ${2*b}y). Evaluate it at (1,2).`)),
+  skill("Directional derivatives", "Dot the gradient with a unit direction vector.", (a,b) =>
+    q(`At a point, ∇f = (${a}, ${b}). Find the directional derivative along (0, 1).`,
+      b, [a,a+b,-b], `Compute ${a} × 0 + ${b} × 1.`)),
+  skill("Tangent planes", "A tangent plane passes through the surface point and uses the two partial derivatives as slopes.", (a,b) =>
+    q(`At (1,1), the tangent plane to z = ${a}x² + ${b}y² is z = k + ${2*a}(x − 1) + ${2*b}(y − 1). Find k.`,
+      a+b, [a*b,2*(a+b),0], `At x = y = 1 the height is ${a} + ${b}.`)),
+  skill("Double integrals", "A constant integrated over a rectangle equals the constant times the area.", (a,b,c) =>
+    q(`Integrate ${c} over 0 ≤ x ≤ ${a}, 0 ≤ y ≤ ${b}.`, a*b*c,
+      [a+b+c,a*b,c*(a+b)], `Multiply ${c} by the rectangle's area, ${a*b}.`))
+]);
+
+course("Contest Math", "The Tournament Champion", [
+  skill("Divisibility and LCM", "LCM × GCF equals the product of the two numbers.", (a,b) =>
+    q(`Find the LCM of ${a*b} and ${a*(b+1)}.`, a*b*(b+1),
+      [a*a*b*(b+1),b*(b+1),a*(2*b+1)],
+      `The GCF is ${a} because ${b} and ${b+1} are consecutive. Divide the product by ${a}.`)),
+  skill("Counting with restrictions", "Handle the most restricted positions first.", (a) => {
+    const n = 4+a%6;
+    return q(`How many three-digit numbers can you form using digits 0 through ${n-1} with no repeats?`,
+      (n-1)**2*(n-2), [n*(n-1)*(n-2),(n-1)*(n-2)*(n-3),n**3],
+      `The first digit has ${n-1} choices. The second has ${n-1} choices because 0 is now allowed. The third has ${n-2}. Multiply.`);
+  }),
+  skill("Probability without replacement", "Update the favorable and total counts after each draw.", (a,b) => {
+    const n = a+b;
+    return q(`A bag has ${a} red and ${b} blue marbles. Find the chance of drawing two red without replacement.`,
+      fraction(a*(a-1),n*(n-1)),
+      [fraction(a*a,n*n),fraction(a,n),fraction(a*b,n*(n-1))],
+      `Multiply ${a}/${n} by ${a-1}/${n-1}.`);
+  }),
+  skill("Arithmetic series", "Multiply the average of the first and last terms by the number of terms.", (a,b,c) => {
+    const n = c+3;
+    const last = a+(n-1)*b;
+    return q(`A sequence starts at ${a} and increases by ${b}. Sum its first ${n} terms.`,
+      n*(a+last)/2, [last,n*last,n*(a+last)],
+      `The last term is ${last}. Average ${a} and ${last}, then multiply by ${n}.`);
+  })
+]);
+
+course("Linear Algebra", "The Matrix Colossus", [
+  skill("Dot products", "Multiply corresponding vector components, then add.", (a,b,c) =>
+    q(`Find the dot product of (${a}, ${b}) and (${c}, −2).`, a*c-2*b,
+      [a*c+2*b,a*c,a+b+c-2], `Calculate ${a} × ${c} + ${b} × (−2).`)),
+  skill("Matrix transformations", "Each output component comes from a row dotted with the input vector.", (a,b,c) =>
+    q(`A has rows (${a}, ${b}) and (0, 2). What is the first component of A(${c}, 1)?`,
+      a*c+b, [a+b*c,a*c,2], `Use the first row: ${a} × ${c} + ${b} × 1.`)),
+  skill("Determinants", "The determinant of a 2 × 2 matrix is ad − bc.", (a,b,c) =>
+    q(`Find the determinant of the matrix with rows (${a}, ${b}) and (2, ${c}).`,
+      a*c-2*b, [a*c+2*b,2*b-a*c,a*c], `Calculate ${a} × ${c} − ${b} × 2.`)),
+  skill("Eigenvalues", "The eigenvalues of a triangular matrix are its diagonal entries.", (a,b,c) =>
+    q(`A matrix has rows (${a}, ${b}) and (0, ${a+c}). What is its larger eigenvalue?`,
+      a+c, [a,b,2*a+c], `The diagonal entries are ${a} and ${a+c}. Choose the larger.`))
+]);
+
+course("Differential Equations", "The Timekeeper", [
+  skill("Verify a solution", "Differentiate the proposed solution and compare it with the equation.", (a,b) =>
+    q(`If y = ${a}e^(${b}x), what k makes y′ = ky?`, b, [a,a*b,-b],
+      `Differentiating multiplies the exponential by ${b}, so y′ = ${b}y.`)),
+  skill("Initial conditions", "Substitute the starting value to determine the constant.", (a,b,c) =>
+    q(`The solution has form y = Ce^(${a}x). If y(0) = ${b}, find C.`,
+      b, [a,a*b,b+c], `At x = 0, the exponential equals 1, so y(0) = C.`)),
+  skill("Separable equations", "Separate x and y, then integrate. For y′ = g(x), integrate g directly.", (a,b,c) =>
+    q(`Solve y′ = ${a}x with y(0) = ${b}. Find y(${c}).`, a*c*c/2+b,
+      [a*c+b,a*c*c+b,a*c*c/2], `Integrate to get y = ${a}x²/2 + C. The initial condition gives C = ${b}.`)),
+  skill("Euler’s method", "New y equals old y plus step size times the slope at the current point.", (a,b,c) =>
+    q(`For y′ = x + y, start at (${a}, ${b}). Use one Euler step of size 0.5. What is the new y?`,
+      b+(a+b)/2, [a+2*b,(a+b)/2,b+(a+b+c)/2],
+      `The initial slope is ${a+b}. Multiply it by 0.5 and add ${b}.`))
+]);
+
+/* Common interface */
+
+function create(tag, content, className) {
+  const element = document.createElement(tag);
+  if (content !== undefined) element.textContent = content;
+  if (className) element.className = className;
+  return element;
+}
+
+function button(label, onClick, className) {
+  const element = create("button", label, className);
+  element.type = "button";
+  element.addEventListener("click", onClick);
+  return element;
+}
+
+function panel(parent = main) {
+  const element = create("section", undefined, "panel");
+  parent.append(element);
+  return element;
+}
+
+function heading(title, subtitle) {
+  const card = panel();
+  card.append(create("h1", title));
+  if (subtitle) card.append(create("p", subtitle, "muted"));
+}
+
+function openPage() {
+  activeBattle = null;
+  movePlayer = null;
+  interact = null;
+  main.replaceChildren();
+  main.focus({ preventScroll: true });
+}
+
+function levelId(index, level) {
+  return `${index}:${level}`;
+}
+
+function makeProblem(index, level) {
+  const skills = courses[index].skills;
+  const topic = skills[Math.floor((level - 1) * skills.length / levelsPerCourse)];
+  const rank = (level - 1) % 10;
+  return topic.generate(random(2, 5 + rank), random(2, 6 + rank), random(2, 5 + rank));
+}
+
+function rememberMistake(problem, index, level) {
+  if (!save.mistakes.some(item => item.problem.prompt === problem.prompt)) {
+    save.mistakes.push({ problem, index, level });
+  }
+  save.mistakes = save.mistakes.slice(-80);
+  persist();
+}
+
+function clearMistake(problem) {
+  save.mistakes = save.mistakes.filter(item => item.problem.prompt !== problem.prompt);
+  persist();
+}
+
+function showQuestion(parent, problem, onAnswer) {
+  const choices = create("div", undefined, "answers");
+  const feedback = create("p", "", "status");
+  feedback.setAttribute("aria-live", "polite");
+  parent.append(create("p", problem.prompt, "question"), choices, feedback);
+
+  for (const option of problem.choices) {
+    const choice = button(option, () => {
+      const correct = option === problem.correct;
+
+      for (const item of choices.children) {
+        item.disabled = true;
+        if (item.textContent === problem.correct) item.classList.add("correct");
       }
-    ];
 
-    const levelsPerRealm = realms[0].units.length * ranks.length;
-    const villageMap = [
-      "###############",
-      "#TTN...=..C..T#",
-      "#T.=T..=..=...#",
-      "#..=T..=..=...#",
-      "#F===========S#",
-      "#...www=..=...#",
-      "#...www=.T=...#",
-      "#..T...====P..#",
-      "###############"
-    ];
+      if (!correct) choice.classList.add("incorrect");
+      feedback.classList.add(correct ? "good" : "bad");
+      feedback.textContent = (correct ? "Correct. " : `Answer: ${problem.correct}. `) + problem.solution;
+      onAnswer(correct);
+    });
+    choices.append(choice);
+  }
+}
 
-    const gates = {
-      N: [realms[0].name, realms[0].icon, () => showRealm(0)],
-      F: [realms[1].name, realms[1].icon, () => showRealm(1)],
-      C: [realms[2].name, realms[2].icon, () => showRealm(2)],
-      S: ["Potion Shop", "🧪", showShop],
-      P: ["Placement Hall", "🧭", showPlacement]
-    };
+/* Map and curriculum */
 
-    const terrain = {
-      "#": ["wall", ""],
-      T: ["tree", "🌲"],
-      w: ["water", ""],
-      "=": ["path", ""],
-      ".": ["grass", ""]
-    };
+const gateSquares = [0,2,4,6,16,23,32,39,48,55,58,62,8,11,15];
+const gates = new Map(gateSquares.map((square, index) => [square, index]));
 
-    const directions = [
-      ["↑", "up", 0, -1, "arrowup", "w"],
-      ["←", "left", -1, 0, "arrowleft", "a"],
-      ["↓", "down", 0, 1, "arrowdown", "s"],
-      ["→", "right", 1, 0, "arrowright", "d"]
-    ];
+function grid(parent) {
+  const board = create("div", undefined, "board");
+  board.setAttribute("aria-hidden", "true");
+  const tiles = Array.from({ length: tileCount }, () => create("div", undefined, "tile"));
+  board.append(...tiles);
+  parent.append(board);
+  return tiles;
+}
 
-    let state = load();
-    let villageView = null;
-    let arenaView = null;
-    let battle = null;
-    let attackTimer = null;
+function stepFrom(position, dx, dy) {
+  const x = Math.max(0, Math.min(boardSize - 1, position % boardSize + dx));
+  const y = Math.max(0, Math.min(boardSize - 1, Math.floor(position / boardSize) + dy));
+  return y * boardSize + x;
+}
 
-    function walkable(x, y) {
-      const tile = villageMap[y]?.[x];
-      return Boolean(tile && !["#", "T", "w"].includes(tile));
+function movementControls(parent, tiles, position, move) {
+  for (const [index, tile] of tiles.entries()) {
+    tile.addEventListener("click", () => {
+      const from = position();
+      const dx = index % boardSize - from % boardSize;
+      const dy = Math.floor(index / boardSize) - Math.floor(from / boardSize);
+      if (Math.abs(dx) + Math.abs(dy) === 1) move(dx, dy);
+    });
+  }
+
+  const pad = create("div", undefined, "dpad");
+  for (const [name, dx, dy] of [["Left",-1,0],["Up",0,-1],["Down",0,1],["Right",1,0]]) {
+    pad.append(button(name, () => move(dx, dy)));
+  }
+  parent.append(pad);
+}
+
+function world() {
+  openPage();
+  heading("The Academy Map",
+    "Walk with WASD, arrow keys, or the movement buttons. Stand on a numbered gate and press E to enter.");
+  const layout = create("div", undefined, "battle-layout");
+  main.append(layout);
+  const arena = panel(layout);
+  const info = panel(layout);
+  const tiles = grid(arena);
+
+  for (const [square, index] of gates) {
+    tiles[square].classList.add("gate");
+    tiles[square].append(create("span", index + 1));
+  }
+
+  const selectedGate = create("h2");
+  const enter = button("Enter course", () => interact?.(), "primary");
+  const list = create("ol");
+  for (const [index, subject] of courses.entries()) {
+    const row = create("li");
+    row.append(button(subject.title, () => showCourse(index)));
+    list.append(row);
+  }
+  info.append(selectedGate, enter, list);
+
+  function paint() {
+    for (const [index, tile] of tiles.entries()) {
+      tile.classList.toggle("avatar", index === mapPosition);
     }
 
-    function load() {
-      const fresh = {
-        xp: 0, gold: 5, potions: 1, position: { x: 7, y: 7 },
-        diagnostic: [], pending: null, cleared: realms.map(() => []), mistakes: []
-      };
+    const index = gates.get(mapPosition);
+    enter.disabled = index === undefined;
+    selectedGate.textContent = index === undefined ? "Find a course gate" : courses[index].title;
+    interact = index === undefined ? null : () => showCourse(index);
+  }
 
-      try {
-        const saved = JSON.parse(localStorage.getItem(storageKey));
-        if (saved && Array.isArray(saved.diagnostic) &&
-            Array.isArray(saved.mistakes) && Array.isArray(saved.cleared) &&
-            saved.cleared.length === realms.length && saved.cleared.every(Array.isArray)) {
-          const loaded = { ...fresh, ...saved };
-          if (!walkable(loaded.position?.x, loaded.position?.y)) loaded.position = fresh.position;
-          return loaded;
+  const move = (dx, dy) => {
+    mapPosition = stepFrom(mapPosition, dx, dy);
+    paint();
+  };
+
+  movePlayer = move;
+  movementControls(arena, tiles, () => mapPosition, move);
+  paint();
+}
+
+function school() {
+  openPage();
+  heading("Curriculum",
+    "Preview all 15 courses. Each course has 30 levels and master fights at levels 10, 20, and 30.");
+  const cards = create("div", undefined, "courses");
+  main.append(cards);
+
+  for (const [index, subject] of courses.entries()) {
+    const complete = Object.keys(save.stars).filter(id => id.startsWith(`${index}:`)).length;
+    const card = button("", () => showCourse(index), "course");
+    card.append(
+      create("strong", subject.title),
+      create("small", subject.skills.map(topic => topic.title).join(" · ")),
+      create("small", `${complete} / ${levelsPerCourse} levels complete`)
+    );
+    cards.append(card);
+  }
+}
+
+function showCourse(index) {
+  openPage();
+  const subject = courses[index];
+  heading(subject.title, "Read a lesson, open its worked example, then pick a level.");
+
+  for (const [section, topic] of subject.skills.entries()) {
+    const first = Math.ceil(section * levelsPerCourse / subject.skills.length) + 1;
+    const last = Math.ceil((section + 1) * levelsPerCourse / subject.skills.length);
+    const card = panel();
+    card.append(create("h2", topic.title), create("p", topic.guide));
+
+    const example = makeProblem(index, first);
+    const detail = create("details");
+    detail.append(
+      create("summary", "Worked example"),
+      create("p", example.prompt),
+      create("p", `${example.solution} Answer: ${example.correct}.`)
+    );
+    card.append(detail);
+
+    const levels = create("div", undefined, "levels");
+    for (let level = first; level <= last; level++) {
+      const isBoss = level % 10 === 0;
+      const done = Boolean(save.stars[levelId(index, level)]);
+      const label = `${isBoss ? "⚔ " : ""}${level}${done ? " ✓" : ""}`;
+      levels.append(button(label, () => playLevel(index, level),
+        `${isBoss ? "boss " : ""}${done ? "done" : ""}`));
+    }
+    card.append(levels);
+  }
+}
+
+function playLevel(index, level) {
+  if (level % 10 === 0) startBattle(index, level);
+  else practice(index, level);
+}
+
+function practice(index, level, retry = null) {
+  openPage();
+  heading(retry ? "Review a missed question" : `${courses[index].title} · Level ${level}`);
+  const card = panel();
+  let streak = 0;
+
+  function next() {
+    card.replaceChildren(create("p",
+      retry ? courses[index].title : `${streak} / 2 correct in a row`, "muted"));
+
+    const problem = retry ?? makeProblem(index, level);
+    showQuestion(card, problem, correct => {
+      if (correct) {
+        streak++;
+        clearMistake(problem);
+      } else {
+        streak = 0;
+        rememberMistake(problem, index, level);
+      }
+
+      if (retry && correct) {
+        card.append(button("Back to review", review, "primary"));
+      } else if (streak === 2) {
+        save.stars[levelId(index, level)] = true;
+        persist();
+        card.append(
+          create("p", "Level complete.", "good"),
+          button("Next level", () => playLevel(index, level + 1), "primary")
+        );
+      } else {
+        card.append(button(retry ? "Try again" : "Next question", next, "primary"));
+      }
+    });
+  }
+
+  next();
+  main.append(button(retry ? "Back to review" : "Back to course",
+    retry ? review : () => showCourse(index)));
+}
+
+function review() {
+  openPage();
+  heading("Review mistakes", "Solve a missed question to remove it from this list.");
+  const card = panel();
+
+  if (!save.mistakes.length) card.append(create("p", "No missed questions to review."));
+  for (const item of [...save.mistakes].reverse()) {
+    const row = create("p");
+    row.append(button(item.problem.prompt, () => practice(item.index, item.level, item.problem)));
+    card.append(row);
+  }
+}
+
+function placement() {
+  openPage();
+  heading("Adaptive placement",
+    "The questions move up or down the curriculum based on your answers. All courses stay open.");
+  const card = panel();
+
+  if (Number.isInteger(save.placement) && courses[save.placement]) {
+    card.append(
+      create("p", `Last suggestion: ${courses[save.placement].title}`),
+      button("Open suggested course", () => showCourse(save.placement))
+    );
+  }
+
+  card.append(button("Start placement", () => {
+    let index = 3;
+    let step = 0;
+
+    function next() {
+      card.replaceChildren(create("p",
+        `Question ${step + 1} of 12 · ${courses[index].title}`, "muted"));
+      const level = 1 + (step * 7) % levelsPerCourse;
+      showQuestion(card, makeProblem(index, level), correct => {
+        step++;
+        const jump = step < 4 ? 2 : 1;
+        index = Math.max(0, Math.min(courses.length - 1, index + (correct ? jump : -jump)));
+
+        if (step === 12) {
+          save.placement = index;
+          persist();
+          card.append(
+            create("h2", `Start with ${courses[index].title}`),
+            button("Preview course", () => showCourse(index), "primary")
+          );
+        } else {
+          card.append(button("Next question", next, "primary"));
         }
-      } catch {
-        $("notice").textContent = "Saved progress could not be loaded.";
+      });
+    }
+
+    next();
+  }, "primary"));
+}
+
+/* Real-time boss battles */
+
+const patterns = [
+  { name: "West Sweep", hits: (x, y) => x < 4 },
+  { name: "East Sweep", hits: (x, y) => x >= 4 },
+  { name: "North Sweep", hits: (x, y) => y < 4 },
+  { name: "South Sweep", hits: (x, y) => y >= 4 },
+  { name: "Checker Burst", hits: (x, y) => (x + y) % 2 === 0 },
+  { name: "Reverse Checker", hits: (x, y) => (x + y) % 2 === 1 },
+  { name: "Alternating Rows", hits: (x, y) => y % 2 === 0 },
+  { name: "Reverse Rows", hits: (x, y) => y % 2 === 1 },
+  { name: "Closing Walls", hits: (x, y) => x < 2 || x >= 6 },
+  { name: "Center Break", hits: (x, y) => x >= 2 && x < 6 }
+].map(pattern => ({
+  name: pattern.name,
+  tiles: new Set(Array.from({ length: tileCount }, (_, index) => index)
+    .filter(index => pattern.hits(index % boardSize, Math.floor(index / boardSize))))
+}));
+
+function startBattle(index, level) {
+  openPage();
+  const subject = courses[index];
+  const round = level / 10;
+  const maxBossHealth = 4 + round + Math.floor(index / 5);
+  const warningTime = Math.max(980, 1500 - round * 100 - index * 18);
+  const restTime = Math.max(500, 1250 - round * 100 - index * 25);
+
+  heading(subject.master,
+    `Level ${level}. Move off the striped tiles before impact. Each correct answer deals 1 damage.`);
+
+  const layout = create("div", undefined, "battle-layout");
+  main.append(layout);
+  const arena = panel(layout);
+  const spells = panel(layout);
+  const stats = create("div", undefined, "stats");
+  const status = create("p", "", "status");
+  status.setAttribute("aria-live", "polite");
+  arena.append(stats, status);
+
+  function healthBar(name, max, className) {
+    const container = create("div", undefined, `health ${className}`);
+    const label = create("label");
+    const meter = create("progress");
+    meter.max = max;
+    label.append(meter);
+    container.append(label);
+    stats.append(container);
+    return { container, label, meter };
+  }
+
+  const playerBar = healthBar("Your health", playerMaxHealth, "player-health");
+  const bossBar = healthBar("Master health", maxBossHealth, "master-health");
+  const tiles = grid(arena);
+
+  const state = {
+    position: 27,
+    hp: playerMaxHealth,
+    bossHp: maxBossHealth,
+    phase: "waiting",
+    attack: null,
+    previousAttack: null,
+    followUp: false,
+    waveEnraged: false,
+    due: performance.now() + 1800,
+    pausedAt: null,
+    finished: false
+  };
+  activeBattle = state;
+
+  function isEnraged() {
+    return state.bossHp <= Math.ceil(maxBossHealth / 3);
+  }
+
+  function updateBar(bar, name, value) {
+    bar.label.firstChild.textContent = `${name}: ${value}/${bar.meter.max}`;
+    bar.meter.value = value;
+  }
+
+  // Keep the text and native progress meter together in each label.
+  playerBar.label.prepend(document.createTextNode(""));
+  bossBar.label.prepend(document.createTextNode(""));
+
+  function paint(message) {
+    updateBar(playerBar, "Your health", state.hp);
+    updateBar(bossBar, isEnraged() ? "Enraged master" : "Master health", state.bossHp);
+    bossBar.container.classList.toggle("enraged", isEnraged());
+
+    for (const [index, tile] of tiles.entries()) {
+      const targeted = state.attack?.tiles.has(index) ?? false;
+      tile.classList.toggle("avatar", index === state.position);
+      tile.classList.toggle("warn", targeted && state.phase === "warning");
+      tile.classList.toggle("hit", targeted && state.phase === "impact");
+    }
+
+    if (message !== undefined) status.textContent = message;
+  }
+
+  const move = (dx, dy) => {
+    if (state.finished || state.pausedAt !== null) return;
+    const next = stepFrom(state.position, dx, dy);
+    if (next === state.position) return;
+    tiles[state.position].classList.remove("avatar");
+    state.position = next;
+    tiles[next].classList.add("avatar");
+  };
+
+  movePlayer = move;
+  movementControls(arena, tiles, () => state.position, move);
+
+  const actions = create("div", undefined, "actions");
+  const pause = button("Pause", togglePause);
+  actions.append(pause, button("Leave battle", () => showCourse(index)));
+  arena.append(actions);
+
+  function togglePause() {
+    if (state.finished) return;
+    const now = performance.now();
+
+    if (state.pausedAt === null) {
+      state.pausedAt = now;
+      pause.textContent = "Resume";
+      spells.inert = true;
+      paint("Paused.");
+    } else {
+      state.due += now - state.pausedAt;
+      state.pausedAt = null;
+      pause.textContent = "Pause";
+      spells.inert = false;
+      paint(state.phase === "warning" ? "Move off the striped squares!" : "Battle resumed.");
+    }
+  }
+
+  function startWave(now, followUp = false) {
+    const available = patterns.filter(pattern => pattern !== state.previousAttack);
+    const attack = available[random(0, available.length - 1)];
+
+    state.attack = attack;
+    state.previousAttack = attack;
+    state.phase = "warning";
+    state.followUp = followUp;
+    if (!followUp) state.waveEnraged = isEnraged();
+
+    const reduction = followUp ? 310 : state.waveEnraged ? 160 : 0;
+    state.due = now + Math.max(700, warningTime - reduction);
+
+    const warning = followUp ? "Second strike" : state.waveEnraged ? "Enraged double strike" : "Incoming";
+    paint(`${warning} · ${attack.name}. Dodge the 32 striped squares.`);
+  }
+
+  function finish(won) {
+    state.finished = true;
+    state.attack = null;
+    state.phase = "finished";
+    pause.disabled = true;
+
+    if (won) {
+      const id = levelId(index, level);
+      save.stars[id] = true;
+      save.defeated[id] = true;
+      persist();
+    }
+
+    paint(won ? `Victory! Level ${level} complete.` : "Your health reached zero.");
+    spells.replaceChildren(create("h2", won ? "Master defeated" : "The master won"));
+    spells.append(
+      won
+        ? button("Back to course", () => showCourse(index), "primary")
+        : button("Rematch", () => startBattle(index, level), "primary")
+    );
+  }
+
+  function nextSpell() {
+    spells.replaceChildren(create("h2", "Cast a spell"));
+
+    // Each boss can ask anything covered up to its checkpoint.
+    const testedLevel = random(1, level);
+    const problem = makeProblem(index, testedLevel);
+
+    showQuestion(spells, problem, correct => {
+      if (correct) {
+        state.bossHp--;
+        clearMistake(problem);
+        if (state.bossHp === 0) {
+          finish(true);
+          return;
+        }
+        paint(state.phase === "warning" ? undefined : "Spell hit!");
+      } else {
+        rememberMistake(problem, index, testedLevel);
       }
 
-      return fresh;
-    }
+      spells.append(button("Next spell", nextSpell, "primary"));
+    });
+  }
 
-    function inventory() {
-      $("inventory").textContent = `${state.xp} XP · ${state.gold} gold · ${state.potions} potions`;
-    }
+  function tick(now) {
+    if (activeBattle !== state || state.finished) return;
 
-    function save() {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(state));
-      } catch {
-        $("notice").textContent = "Browser storage is unavailable. Progress lasts for this visit.";
-      }
-      inventory();
-    }
+    if (state.pausedAt === null && now >= state.due) {
+      if (state.phase === "warning") {
+        const hit = state.attack.tiles.has(state.position);
+        const damage = state.waveEnraged ? 2 : 1;
 
-    function el(tag, text, className) {
-      const node = document.createElement(tag);
-      if (text !== undefined) node.textContent = text;
-      if (className) node.className = className;
-      return node;
-    }
+        state.phase = "impact";
+        state.due = now + 220;
 
-    function button(text, action, primary = false) {
-      const control = el("button", text, primary ? "primary" : undefined);
-      control.type = "button";
-      control.addEventListener("click", action);
-      return control;
-    }
-
-    function row(...children) {
-      const node = el("div", undefined, "row");
-      node.append(...children);
-      return node;
-    }
-
-    function stopAttacks() {
-      clearTimeout(attackTimer);
-      attackTimer = null;
-    }
-
-    function screen(label, title) {
-      stopAttacks();
-      villageView = null;
-      arenaView = null;
-
-      const panel = el("section", undefined, "panel");
-      const heading = el("h1", title);
-      heading.tabIndex = -1;
-      panel.append(el("p", label, "label"), heading);
-      app.replaceChildren(panel);
-      heading.focus({ preventScroll: true });
-      window.scrollTo(0, 0);
-      return panel;
-    }
-
-    function explanation(title, q) {
-      const box = el("section", undefined, "note");
-      const steps = el("ol");
-      for (const step of q.steps) steps.append(el("li", step));
-      box.append(el("h3", title), el("p", q.prompt), steps);
-      return box;
-    }
-
-    function meter(value, max, label) {
-      const bar = el("progress");
-      bar.max = max;
-      bar.value = value;
-      bar.setAttribute("aria-label", label);
-      return bar;
-    }
-
-    function answerForm(grade, label = "Submit answer") {
-      const form = el("form", undefined, "row");
-      const input = el("input");
-      const caption = el("label", "Your answer");
-      const submit = el("button", label, "primary");
-      const error = el("p", undefined, "bad");
-
-      input.id = "math-answer";
-      input.type = "text";
-      input.autocomplete = "off";
-      input.required = true;
-      caption.htmlFor = input.id;
-      submit.type = "submit";
-      error.setAttribute("role", "status");
-      form.append(caption, input, submit, error);
-
-      form.addEventListener("submit", event => {
-        event.preventDefault();
-        if (submit.disabled) return;
-        const raw = input.value.trim().replace(/^−/, "-");
-        const answer = Number(raw);
-
-        if (!/^[+-]?\d+$/.test(raw) || !Number.isSafeInteger(answer)) {
-          error.textContent = "Enter a whole number, such as 12 or -4.";
+        if (hit) state.hp = Math.max(0, state.hp - damage);
+        if (state.hp === 0) {
+          finish(false);
           return;
         }
 
-        input.disabled = true;
-        submit.disabled = true;
-        error.textContent = "";
-        grade(answer);
-      });
-
-      return { form, input };
-    }
-
-    function sameTile(first, second) {
-      return first.x === second.x && first.y === second.y;
-    }
-
-    function board(width, height, className = "") {
-      const node = el("div", undefined, `board ${className}`);
-      node.style.setProperty("--columns", width);
-      node.setAttribute("aria-hidden", "true");
-
-      const cells = Array.from({ length: height }, () =>
-        Array.from({ length: width }, () => {
-          const cell = el("div", undefined, "cell");
-          node.append(cell);
-          return cell;
-        })
-      );
-
-      return { node, cells };
-    }
-
-    function dpad(move, verb) {
-      const pad = el("div", undefined, "dpad");
-      for (const [arrow, name, dx, dy] of directions) {
-        const control = button(arrow, () => move(dx, dy));
-        control.setAttribute("aria-label", `${verb} ${name}`);
-        pad.append(control);
-      }
-      return pad;
-    }
-
-    function nearbyGate() {
-      const { x, y } = state.position;
-      for (const [dx, dy] of [[0, 0], [0, -1], [-1, 0], [0, 1], [1, 0]]) {
-        const gate = gates[villageMap[y + dy]?.[x + dx]];
-        if (gate) return { gate, x: x + dx, y: y + dy };
-      }
-      return null;
-    }
-
-    function refreshVillage() {
-      const view = villageView;
-      const { x, y } = state.position;
-      view.hero?.classList.remove("hero");
-      view.hero = view.cells[y][x];
-      view.hero.classList.add("hero");
-      view.hero.append(view.player);
-
-      const nearby = nearbyGate();
-      view.highlight?.classList.remove("near");
-      view.highlight = nearby ? view.cells[nearby.y][nearby.x] : null;
-      view.highlight?.classList.add("near");
-      view.enter.disabled = !nearby;
-      view.enter.textContent = nearby ? `Enter ${nearby.gate[0]}` : "Enter location";
-
-      const text = nearby ? `${nearby.gate[0]} is within reach.` : "Follow a path to a golden gate.";
-      if (view.status.textContent !== text) view.status.textContent = text;
-    }
-
-    function moveVillage(dx, dy) {
-      if (!villageView) return;
-      const x = state.position.x + dx, y = state.position.y + dy;
-      if (!walkable(x, y)) return;
-      state.position = { x, y };
-      refreshVillage();
-    }
-
-    function enterGate() {
-      const nearby = nearbyGate();
-      if (!villageView || !nearby) return;
-      save();
-      nearby.gate[2]();
-    }
-
-    function resumeButton(panel) {
-      if (resumable()) panel.append(button("Resume guardian fight", showBattle));
-    }
-
-    function showVillage() {
-      const panel = screen("Overworld", "Moonridge Village");
-      panel.append(el("p", "Move with WASD, the arrow keys, or the buttons. Press E beside a gate to enter."));
-      const map = board(villageMap[0].length, villageMap.length);
-
-      villageMap.forEach((line, y) => {
-        [...line].forEach((symbol, x) => {
-          const gate = gates[symbol];
-          const [style, icon] = gate ? ["gate", gate[1]] : terrain[symbol];
-          const cell = map.cells[y][x];
-          cell.classList.add(style);
-          cell.textContent = icon;
-        });
-      });
-
-      const status = el("p");
-      status.setAttribute("role", "status");
-      const enter = button("Enter location", enterGate, true);
-      const legend = el("div", undefined, "legend");
-
-      for (const [name, icon] of Object.values(gates)) {
-        legend.append(el("span", `${icon} ${name}`));
-      }
-
-      const controls = row(dpad(moveVillage, "Move"), status, enter);
-      controls.classList.add("controls");
-      panel.append(map.node, controls, legend);
-      resumeButton(panel);
-      villageView = { cells: map.cells, player: el("span", "🧙", "pawn"), status, enter };
-      refreshVillage();
-    }
-
-    function lessonAt(realm, level) {
-      return realms[realm].units[Math.floor(level / ranks.length)];
-    }
-
-    function rankAt(level) {
-      return level % ranks.length;
-    }
-
-    function newQuestion(realm, level, recent = []) {
-      const make = lessonAt(realm, level)[2];
-      const start = Math.floor(Math.random() * 40);
-      let candidate;
-
-      for (let offset = 0; offset < 40; offset++) {
-        candidate = make(3 + (start + offset) % 40, rankAt(level));
-        if (!recent.includes(candidate.prompt)) return candidate;
-      }
-
-      return candidate;
-    }
-
-    function complete() {
-      return state.diagnostic.length >= placementLength;
-    }
-
-    function realmAnswers(realm) {
-      return state.diagnostic.filter(entry => entry.realm === realm);
-    }
-
-    function adjust(level, correct) {
-      return Math.max(0, Math.min(levelsPerRealm - 1, level + (correct ? 4 : -4)));
-    }
-
-    function recommended(realm) {
-      const estimates = realmAnswers(realm).slice(-4)
-        .map(entry => adjust(entry.level, entry.correct))
-        .sort((a, b) => a - b);
-      return estimates[Math.floor((estimates.length - 1) / 2)] ?? 0;
-    }
-
-    function cleared(realm, level) {
-      return state.cleared[realm].includes(level);
-    }
-
-    function unlocked(realm, level) {
-      return complete() &&
-        (level <= recommended(realm) || cleared(realm, level - 1) || cleared(realm, level));
-    }
-
-    function showPlacement() {
-      if (complete()) {
-        showReport();
-        return;
-      }
-
-      const index = state.diagnostic.length;
-      const realm = index % realms.length;
-      const history = realmAnswers(realm);
-      const level = history.reduce((estimate, entry) => adjust(estimate, entry.correct), 8);
-
-      if (!state.pending) {
-        state.pending = newQuestion(realm, level, history.map(entry => entry.q.prompt));
-        save();
-      }
-
-      const q = state.pending;
-      const panel = screen(`Placement · ${index + 1} of ${placementLength}`, realms[realm].name);
-
-      function submit(answer) {
-        if (state.diagnostic.length !== index) return;
-        state.diagnostic.push({ realm, level, q, answer, correct: answer === q.answer });
-        state.pending = null;
-        save();
-        showPlacement();
-      }
-
-      const label = index === placementLength - 1 ? "See results" : "Next question";
-      panel.append(
-        meter(index, placementLength, "Placement progress"),
-        el("p", q.prompt, "question"),
-        answerForm(submit, label).form,
-        button("I’m not sure", () => submit(null))
-      );
-    }
-
-    function showReport() {
-      const panel = screen("Placement complete", "Your starting levels");
-      const grid = el("div", undefined, "grid");
-
-      realms.forEach((region, realm) => {
-        const level = recommended(realm);
-        const score = realmAnswers(realm).filter(entry => entry.correct).length;
-        const tile = el("article", undefined, "tile");
-        tile.append(
-          el("h2", region.name),
-          el("p", `${score}/10 correct · Start at Level ${level + 1}`),
-          el("p", lessonAt(realm, level)[0]),
-          button("Open lesson", () => showLesson(realm, level), true)
-        );
-        grid.append(tile);
-      });
-
-      panel.append(grid, button("Back to village", showVillage));
-    }
-
-    function showRealm(realm) {
-      const region = realms[realm];
-      const panel = screen("Curriculum", region.name);
-      panel.append(el("p", "Open any unit to read its explanation and worked example before placement."));
-
-      region.units.forEach(([title, rule, make], index) => {
-        const first = index * ranks.length;
-        const detail = el("details");
-        detail.open = complete() && Math.floor(recommended(realm) / ranks.length) === index;
-        detail.append(
-          el("summary", `${title} · Levels ${first + 1}–${first + ranks.length}`),
-          el("p", rule),
-          explanation("Worked example", make(0, 0))
-        );
-
-        const grid = el("div", undefined, "grid");
-        ranks.forEach((rank, offset) => {
-          const level = first + offset;
-          const control = button(`Level ${level + 1} · ${rank}`, () => showLesson(realm, level));
-          control.classList.add("level");
-          const status = cleared(realm, level) ? "Cleared" :
-            complete() && level === recommended(realm) ? "Recommended start" :
-            unlocked(realm, level) ? "Ready to play" : "Preview lesson";
-          control.append(el("small", status));
-          grid.append(control);
-        });
-
-        detail.append(grid);
-        panel.append(detail);
-      });
-
-      panel.append(button("Back to village", showVillage));
-    }
-
-    function showLesson(realm, level) {
-      const [title, rule, make] = lessonAt(realm, level);
-      const panel = screen(`${realms[realm].name} · Level ${level + 1} · ${ranks[rankAt(level)]}`, title);
-      panel.append(el("p", rule), explanation("Worked example", make(0, rankAt(level))));
-
-      if (unlocked(realm, level)) {
-        panel.append(
-          el("p", "Train with hints or enter the arena. Keep moving and land four correct spells to win."),
-          row(
-            button("Start training", () => showTraining(realm, level), true),
-            button("Fight guardian", () => startBattle(realm, level))
-          )
-        );
-      } else {
-        panel.append(el("p", complete()
-          ? "Clear the previous level to unlock training and combat."
-          : "Visit the Placement Hall to unlock your starting levels."));
-      }
-
-      panel.append(button("Realm curriculum", () => showRealm(realm)));
-    }
-
-    function rememberMistake(q, answer, source) {
-      state.mistakes = [
-        { q, answer, source },
-        ...state.mistakes.filter(entry => entry.q.prompt !== q.prompt)
-      ].slice(0, 100);
-    }
-
-    function showTraining(realm, level, recent = []) {
-      const [title, rule] = lessonAt(realm, level);
-      const q = newQuestion(realm, level, recent);
-      const panel = screen(`${realms[realm].name} · Training`, title);
-      const hint = el("details", undefined, "note");
-      hint.append(el("summary", "Reveal a hint"), el("p", rule));
-
-      let usedHint = false;
-      hint.addEventListener("toggle", () => { if (hint.open) usedHint = true; });
-      const feedback = el("div", undefined, "feedback");
-
-      const answer = answerForm(value => {
-        const correct = value === q.answer;
-        if (correct) state.xp += usedHint || hint.open ? 1 : 3;
-        else rememberMistake(q, value, "Training");
-        save();
-
-        feedback.append(
-          explanation(correct ? "Correct!" : `Correct answer: ${q.answer}`, q),
-          button("Next problem", () => showTraining(realm, level, [...recent, q.prompt].slice(-10)), true)
-        );
-      });
-
-      panel.append(
-        el("p", q.prompt, "question"), answer.form, hint, feedback,
-        button("Fight guardian", () => startBattle(realm, level))
-      );
-    }
-
-    /* Real-time guardian battles */
-
-    function resumable() {
-      return Boolean(battle && battle.hp > 0 && battle.enemyHP > 0);
-    }
-
-    function startBattle(realm, level) {
-      if (!unlocked(realm, level)) return;
-      battle = {
-        realm, level, hp: heroMax, enemyHP: guardianMax,
-        player: { x: 1, y: 2 },
-        q: newQuestion(realm, level), recent: [],
-        marked: [], flashing: false, lastSpell: null
-      };
-      showBattle();
-    }
-
-    function randomAttackTiles() {
-      const options = [];
-      for (let y = 0; y < arenaHeight; y++) {
-        for (let x = 0; x < arenaWidth; x++) {
-          const tile = { x, y };
-          if (!sameTile(tile, guardianTile)) options.push(tile);
-        }
-      }
-
-      const chosen = [];
-      for (let i = 0; i < 3; i++) {
-        const index = Math.floor(Math.random() * options.length);
-        chosen.push(options.splice(index, 1)[0]);
-      }
-      return chosen;
-    }
-
-    function marked(current, tile) {
-      return current.marked.some(target => sameTile(target, tile));
-    }
-
-    function activeFight(current) {
-      return current === battle && resumable() && arenaView?.current === current && !document.hidden;
-    }
-
-    function scheduleAttack(current, delay, action) {
-      stopAttacks();
-      if (!activeFight(current)) return;
-      attackTimer = setTimeout(() => {
-        attackTimer = null;
-        if (activeFight(current)) action();
-      }, delay);
-    }
-
-    function beginAttackCycle(current) {
-      current.marked = [];
-      current.flashing = false;
-      paintArena(current);
-
-      scheduleAttack(current, quietTime, () => {
-        current.marked = randomAttackTiles();
-        paintArena(current);
-        arenaView.status.textContent = "Three squares are marked. Move out before they strike!";
-        scheduleAttack(current, warningTime, () => strike(current));
-      });
-    }
-
-    function strike(current) {
-      const hit = marked(current, current.player);
-      if (hit) current.hp--;
-      current.flashing = true;
-
-      if (current.hp === 0) {
-        showBattleResult(current, false);
-        return;
-      }
-
-      paintArena(current);
-      arenaView.status.textContent = hit
-        ? `The attack hit you. ${current.hp} hearts left.`
-        : "You avoided the attack!";
-
-      scheduleAttack(current, flashTime, () => {
-        current.marked = [];
-        current.flashing = false;
-        paintArena(current);
-        scheduleAttack(current, quietTime - flashTime, () => warnAgain(current));
-      });
-    }
-
-    function warnAgain(current) {
-      current.marked = randomAttackTiles();
-      paintArena(current);
-      arenaView.status.textContent = "Three squares are marked. Move out before they strike!";
-      scheduleAttack(current, warningTime, () => strike(current));
-    }
-
-    function moveArena(dx, dy) {
-      if (!activeFight(battle)) return;
-
-      const current = battle;
-      const next = { x: current.player.x + dx, y: current.player.y + dy };
-      if (next.x < 0 || next.x >= arenaWidth || next.y < 0 || next.y >= arenaHeight ||
-          sameTile(next, guardianTile)) return;
-
-      current.player = next;
-      paintArena(current);
-    }
-
-    function paintArena(current) {
-      const view = arenaView;
-      if (view?.current !== current) return;
-
-      const region = realms[current.realm];
-      view.cells.forEach((line, y) => {
-        line.forEach((cell, x) => {
-          const tile = { x, y };
-          const hero = sameTile(tile, current.player);
-          const enemy = sameTile(tile, guardianTile);
-          const danger = marked(current, tile);
-          cell.classList.toggle("hero", hero);
-          cell.classList.toggle("enemy", enemy);
-          cell.classList.toggle("danger", danger);
-          cell.classList.toggle("strike", danger && current.flashing);
-          cell.replaceChildren();
-          if (hero) cell.append(view.player);
-          else if (enemy) cell.textContent = region.sprite;
-          else if (danger) cell.textContent = current.flashing ? "✹" : "!";
-        });
-      });
-
-      view.heroLabel.textContent = `You · ${current.hp}/${heroMax} HP`;
-      view.enemyLabel.textContent = `${region.guardian} · ${current.enemyHP}/${guardianMax} HP`;
-      view.heroBar.value = current.hp;
-      view.enemyBar.value = current.enemyHP;
-      view.heal.disabled = state.potions < 1 || current.hp >= heroMax;
-      view.heal.textContent = `Heal 1 HP · ${state.potions} potions`;
-
-      const safe = marked(current, current.player) ? "Marked tile" : "Safe tile";
-      const position = `Row ${current.player.y + 1}, column ${current.player.x + 1} · ${safe}`;
-      if (view.position.textContent !== position) view.position.textContent = position;
-    }
-
-    function renderBattleQuestion(current, focusAnswer = false) {
-      const view = arenaView;
-      const q = current.q;
-      const answer = answerForm(value => castSpell(current, q, value), "Cast spell");
-      view.question.replaceChildren(el("p", q.prompt, "question"), answer.form);
-      if (focusAnswer) answer.input.focus({ preventScroll: true });
-    }
-
-    function castSpell(current, q, answer) {
-      if (!activeFight(current) || current.q !== q) return;
-      const correct = answer === q.answer;
-      if (correct) current.enemyHP--;
-      else rememberMistake(q, answer, "Guardian battle");
-
-      current.lastSpell = { q, correct };
-      if (current.enemyHP === 0) {
-        showBattleResult(current, true);
-        return;
-      }
-
-      save();
-      const result = explanation(correct ? "Your spell hits!" : `Spell missed. Correct answer: ${q.answer}`, q);
-      arenaView.feedback.replaceChildren(result);
-      paintArena(current);
-
-      current.recent = [...current.recent, q.prompt].slice(-10);
-      current.q = newQuestion(current.realm, current.level, current.recent);
-      renderBattleQuestion(current, true);
-    }
-
-    function showBattle() {
-      if (!resumable()) return;
-      const current = battle;
-      const region = realms[current.realm];
-      const panel = screen(`${region.name} · Level ${current.level + 1}`, `${region.guardian} battle`);
-
-      const heroLabel = el("strong");
-      const enemyLabel = el("strong");
-      const heroBar = meter(current.hp, heroMax, "Your health");
-      const enemyBar = meter(current.enemyHP, guardianMax, "Guardian health");
-      const hero = el("div");
-      const enemy = el("div");
-      hero.append(heroLabel, heroBar);
-      enemy.append(enemyLabel, enemyBar);
-
-      const hud = el("div", undefined, "hud");
-      hud.append(hero, enemy);
-      const map = board(arenaWidth, arenaHeight, "arena");
-
-      const status = el("p", "Move freely. Red squares warn you where the attack will land.");
-      status.setAttribute("role", "status");
-      const position = el("p");
-      const question = el("div");
-      const feedback = el("div", undefined, "feedback");
-      feedback.setAttribute("aria-live", "polite");
-
-      const heal = button("", () => {
-        if (!activeFight(current) || state.potions < 1 || current.hp >= heroMax) return;
-        state.potions--;
-        current.hp++;
-        save();
-        paintArena(current);
-      });
-
-      const controls = row(dpad(moveArena, "Move"), heal);
-      controls.classList.add("controls");
-      panel.append(hud, map.node, status, position, controls, question, feedback);
-      arenaView = {
-        current, cells: map.cells, player: el("span", "🧙", "pawn"),
-        heroLabel, enemyLabel, heroBar, enemyBar, heal, status, position, question, feedback
-      };
-
-      if (current.lastSpell) {
-        const { q, correct } = current.lastSpell;
-        feedback.append(explanation(correct ? "Last spell hit" : `Last answer: ${q.answer}`, q));
-      }
-
-      renderBattleQuestion(current);
-      beginAttackCycle(current);
-    }
-
-    function showBattleResult(current, won) {
-      let reward = "";
-      if (won) {
-        if (cleared(current.realm, current.level)) {
-          reward = "Replay complete.";
+        paint(hit ? `You took ${damage} damage!` : "Dodged!");
+      } else if (state.phase === "impact") {
+        if (state.waveEnraged && !state.followUp) {
+          startWave(now, true);
         } else {
-          state.cleared[current.realm].push(current.level);
-          state.xp += 20;
-          state.gold += 8;
-          reward = "First victory earned 20 XP and 8 gold.";
-        }
-      }
-
-      save();
-      const panel = screen("Battle results", won ? "Guardian defeated!" : "Return to camp");
-      if (won) {
-        panel.append(el("p", reward, "good"), explanation("Winning spell", current.lastSpell.q));
-        if (current.level + 1 < levelsPerRealm) {
-          panel.append(button("Open next level", () => showLesson(current.realm, current.level + 1), true));
-        } else {
-          panel.append(el("p", `You cleared the final level of ${realms[current.realm].name}.`));
+          state.attack = null;
+          state.phase = "waiting";
+          state.due = now + (isEnraged() ? restTime * 0.6 : restTime);
+          paint();
         }
       } else {
-        panel.append(
-          el("p", "You ran out of hearts. Move off the marked tiles before they strike."),
-          row(
-            button("Try again", () => startBattle(current.realm, current.level), true),
-            button("Review lesson", () => showLesson(current.realm, current.level))
-          )
-        );
+        startWave(now);
       }
-
-      panel.append(button("Back to village", showVillage));
     }
 
-    function showShop() {
-      const panel = screen("Moonridge Village", "Potion Shop");
-      const buy = button("Buy a healing potion · 5 gold", () => {
-        if (state.gold < 5) return;
-        state.gold -= 5;
-        state.potions++;
-        save();
-        showShop();
-      }, true);
-      buy.disabled = state.gold < 5;
+    requestAnimationFrame(tick);
+  }
 
-      panel.append(
-        el("p", "A potion restores one heart. First-time victories earn gold."),
-        row(buy, button("Back to village", showVillage))
-      );
-      resumeButton(panel);
-    }
+  paint("Get ready. The first wave is coming.");
+  nextSpell();
+  requestAnimationFrame(tick);
+}
 
-    function showJournal() {
-      const panel = screen("Review", "Quest Journal");
-      const diagnosticMisses = complete()
-        ? state.diagnostic.filter(entry => !entry.correct).map(entry => ({ ...entry, source: "Placement" }))
-        : [];
-      const entries = [...state.mistakes, ...diagnosticMisses];
+/* Keyboard and navigation */
 
-      if (!entries.length) {
-        panel.append(el("p", "Missed problems and their solutions appear here. Placement solutions unlock after the test."));
-      }
+const directions = {
+  arrowleft: [-1, 0],
+  arrowright: [1, 0],
+  arrowup: [0, -1],
+  arrowdown: [0, 1],
+  a: [-1, 0],
+  d: [1, 0],
+  w: [0, -1],
+  s: [0, 1]
+};
 
-      for (const { q, answer, source } of entries) {
-        const detail = el("details");
-        detail.append(
-          el("summary", `${source} · ${q.prompt}`),
-          el("p", `Your answer: ${answer ?? "Skipped"}. Correct answer: ${q.answer}.`),
-          explanation("Step-by-step solution", q)
-        );
-        panel.append(detail);
-      }
-      resumeButton(panel);
-    }
+document.addEventListener("keydown", event => {
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  const key = event.key.toLowerCase();
+  const direction = directions[key];
 
-    document.addEventListener("keydown", event => {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
-      const key = event.key.toLowerCase();
-      const direction = directions.find(item => item[4] === key || item[5] === key);
+  if (direction && movePlayer) {
+    event.preventDefault();
+    movePlayer(...direction);
+  } else if (key === "e" && interact && !event.repeat) {
+    event.preventDefault();
+    interact();
+  }
+});
 
-      // The battle input only accepts whole numbers. Movement keys can also
-      // control the wizard while that input has focus.
-      if (direction && (villageView || arenaView)) {
-        event.preventDefault();
-        const dx = direction[2], dy = direction[3];
-        if (villageView) moveVillage(dx, dy);
-        else moveArena(dx, dy);
-      } else if (villageView && key === "e" && !event.repeat) {
-        event.preventDefault();
-        enterGate();
-      }
-    });
+const pages = { world, school, placement, review };
+for (const control of document.querySelectorAll("[data-page]")) {
+  control.addEventListener("click", () => pages[control.dataset.page]());
+}
 
-    document.addEventListener("visibilitychange", () => {
-      stopAttacks();
-      if (document.hidden || !arenaView || !resumable()) return;
-      arenaView.status.textContent = "Battle resumed. Watch for red squares.";
-      beginAttackCycle(battle);
-    });
-
-    window.addEventListener("pagehide", () => {
-      stopAttacks();
-      save();
-    });
-
-    window.addEventListener("pageshow", event => {
-      if (event.persisted && arenaView && resumable()) beginAttackCycle(battle);
-    });
-
-    $("village").addEventListener("click", showVillage);
-    $("journal").addEventListener("click", showJournal);
-    inventory();
-    showVillage();
-  </script>
+world();
+</script>
 </body>
 </html>
